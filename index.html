@@ -580,6 +580,7 @@ function load(){
   try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) { S = null; }
   if (!S || !S.trips) { S = {v: 1, profile: {me: {name: '我', av: '🦊'}, ta: {name: 'TA', av: '🐻'}, anniv: '', homeCur: 'CNY', lastBackup: 0, updatedAt: 0}, trips: [], deletedTrips: {}}; S.trips.push(sampleTrip()); save(); }
   S.deletedTrips = S.deletedTrips || {};
+  if (!S.profile.uid) { S.profile.uid = 'u_' + uid(); save(); }
 }
 const nDays = t => Math.min(60, Math.max(1, diff(t.start, t.end) + 1));
 const dayDate = (t, i) => addDays(t.start, i - 1);
@@ -1144,6 +1145,24 @@ const MODALS = {
       <div class="btns"><button class="btn pri wide h" data-act="share-file">分享 / 保存</button></div>
       <div class="btns" style="justify-content:center"><button class="btn" data-act="dl-file">改用浏览器下载</button></div>`};
   },
+  /* ---- 导入前预览 ---- */
+  importPreview(){
+    const {data, name} = PENDING_IMPORT, ex = data.exporter || {}, same = ex.uid && ex.uid === S.profile.uid;
+    const guessTA = !!(ex.uid && !same && (S.profile.updatedAt || 0) > 0);
+    const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('zh-CN', {year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '未知时间';
+    const rows = data.trips.map(t => {
+      const n = (t.exps || []).length, local = S.trips.find(x => x.id === t.id);
+      const state = S.deletedTrips[t.id] ? ['已在这台手机上删除，会跳过', 'no'] : local ? ['书架上已有，会合并（同一笔只留较新的，不会重复）', 'use'] : ['新的一本，会加进书架', 'ok'];
+      return `<div class="row h" style="align-items:flex-start;flex-direction:column;gap:2px"><span style="font-size:17px">📘 ${esc(t.title)}</span><span class="muted" style="font-size:13px">${esc(t.start || '')} — ${esc(t.end || '')} · ${n} 笔记账${t.archived ? ' · 已封存' : ''}</span><span class="chipst ${state[1] === 'ok' ? 'soon' : state[1] === 'use' ? 'now' : ''}">${state[0]}</span></div>`; }).join('');
+    return {title: '📥 导入前看一下', sub: esc(name), body: `
+      <div class="kv h"><span>来自</span><b style="font:600 15px var(--sans)">${esc(ex.name || '未知')} 的手机 · ${esc(when)}</b></div>
+      <div class="kv h"><span>照片</span><b style="font:600 15px var(--sans)">${(data.photos || []).length} 张</b></div>
+      <h4 class="sec2 h">里面有 ${data.trips.length} 本手账</h4>${rows || '<div class="empty-tip">没有手账</div>'}
+      <h4 class="sec2 h">这是谁的备份？</h4>
+      <div class="chips h"><label class="chip"><input type="radio" name="impWho" value="me" ${guessTA ? '' : 'checked'}>🙋 我自己的（换手机 / 恢复）</label><label class="chip pk"><input type="radio" name="impWho" value="ta" ${guessTA ? 'checked' : ''}>💞 ${esc(P().ta.name)} 的（合并对方的账本）</label></div>
+      <div class="hint">选「${esc(P().ta.name)} 的」时，对方日记里的「我」会变成「${esc(P().ta.name)}」，对方买给你的东西也会对应过来。导入不会删掉你手机里已有的内容。</div>
+      <div class="btns"><button class="btn pri wide h" data-act="import-confirm">确认导入</button></div>`};
+  },
   /* ---- 全局设置与备份 ---- */
   settings(){
     const p = P(), lb = p.lastBackup;
@@ -1288,21 +1307,45 @@ async function drawPostcard(t, scope, cv){
 }
 /* 封存后单独备份过、之后没再改动的手账，日常备份可以跳过 */
 const bkDone = t => !!(t.archived && t.bk && t.bk >= (t.updatedAt || 0));
+const safeName = s => String(s || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 24);
+function backupName(trips){
+  const me = P().me.name, who = me && me !== '我' ? `-${safeName(me)}的` : '', d = today().replaceAll('-', '');
+  if (trips.length === 1) { const t = trips[0]; return `旅行手账备份-${safeName(t.title)}-${dot(t.start)}至${dot(t.end).slice(5)}${who}-导出于${d}.json`; }
+  const names = trips.filter(t => !t.sample).map(t => safeName(t.title));
+  return `旅行手账备份-${names.length && names.length <= 2 && names.length === trips.length ? names.join('+') : `全部${trips.length}本`}${who}-导出于${d}.json`;
+}
+const tripBrief = t => ({title: t.title, dest: t.dest, start: t.start, end: t.end, days: nDays(t), entries: liveExps(t).length, total: fmtL(t, tripTotal(t)), archived: !!t.archived});
 function buildExport(withPhotos, trips = S.trips){ return (async () => {
-  const out = {app: APP_ID, version: 1, exportedAt: new Date().toISOString(), profile: S.profile, trips, deletedTrips: S.deletedTrips, photos: []};
+  const out = {app: APP_ID, version: 1, exportedAt: new Date().toISOString(),
+    exporter: {uid: S.profile.uid, name: P().me.name}, summary: trips.map(tripBrief),
+    profile: S.profile, trips, deletedTrips: S.deletedTrips, photos: []};
   if (withPhotos) { const ids = new Set(); for (const t of trips) { if (t.cover) ids.add(t.cover); for (const k in t.days) (t.days[k].photos || []).forEach(x => ids.add(x)); t.exps.forEach(e => e.photo && ids.add(e.photo)); }
     for (const id of ids) { const p = await DB.get(id).catch(() => null); if (p) out.photos.push(p); } }
   return out; })(); }
-async function doImport(file){
+let PENDING_IMPORT = null;
+async function readImport(file){
   let data; try { data = JSON.parse(await file.text()); } catch (e) { toast('这个文件读不出来，确认是手账的备份文件', 4000); return; }
   if (data.app !== APP_ID || !Array.isArray(data.trips)) { toast('这不是旅行手账的备份文件', 4000); return; }
+  PENDING_IMPORT = {data, name: file.name}; openModal('importPreview');
+}
+/* 对方手机导出的备份里，「我 / TA」是反过来的，合并前要换过来 */
+function flipTrip(t){
+  const sw = w => w === 'me' ? 'ta' : w === 'ta' ? 'me' : w;
+  for (const d of Object.values(t.days || {})) (d.diary || []).forEach(l => { l.who = sw(l.who); });
+  (t.prep?.wish || []).forEach(w => { w.who = sw(w.who); });
+  (t.caps || []).forEach(c => { c.from = sw(c.from); });
+  (t.exps || []).forEach(e => { e.for = sw(e.for); });
+  return t;
+}
+async function doImport(data, fromTA){
+  if (fromTA) data = {...data, trips: data.trips.map(t => flipTrip(JSON.parse(JSON.stringify(t)))), profile: null};
   let added = 0, merged = 0, ph = 0;
   // 新设备上自动生成、没动过的示例手账，恢复备份时顺手去掉
   if (data.trips.length) S.trips = S.trips.filter(t => !(t.sample && (t.updatedAt || 0) - (t.createdAt || 0) < 1000 && !data.trips.some(x => x.id === t.id)));
   S.deletedTrips = {...S.deletedTrips, ...(data.deletedTrips || {})};
   for (const tb of data.trips) { if (S.deletedTrips[tb.id]) continue; const k = S.trips.findIndex(x => x.id === tb.id); if (k < 0) { S.trips.push(tb); added++; } else { S.trips[k] = mergeTrip(S.trips[k], tb); merged++; } }
   S.trips = S.trips.filter(t => !S.deletedTrips[t.id]);
-  if (data.profile && (data.profile.updatedAt || 0) > (S.profile.updatedAt || 0)) S.profile = {...data.profile, lastBackup: S.profile.lastBackup};
+  if (data.profile && (data.profile.updatedAt || 0) > (S.profile.updatedAt || 0)) S.profile = {...data.profile, uid: data.profile.uid || S.profile.uid, lastBackup: S.profile.lastBackup};
   for (const p of data.photos || []) { try { const ex = await DB.get(p.id); if (!ex) { await DB.put(p); ph++; } PC.set(p.id, p.data); } catch (e) {} }
   save(); render(); if (MS) drawModal(true);
   toast(`导入完成：新增 ${added} 本，合并 ${merged} 本，照片 ${ph} 张`, 4000);
@@ -1358,7 +1401,7 @@ const A = {
   async 'trip-backup'(el){ const t = S.trips.find(x => x.id === el.dataset.id); toast('正在打包这本手账…');
     const data = await buildExport(true, [t]); t.bk = now(); save();
     render(); if (MS) drawModal(true);
-    deliver(`旅行手账备份-${t.title}-${today().replaceAll('-', '')}.json`, new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
+    deliver(backupName([t]), new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
     toast(t.archived ? `「${t.title}」已单独备份 ✓ 以后的日常备份会跳过它` : `「${t.title}」已单独备份 ✓`, 3500); },
   unarchive(el){ const t = S.trips.find(x => x.id === el.dataset.id); t.archived = false; commit(t); toast('已解封，可以修改了'); },
   memory(el){ exportMemory(S.trips.find(x => x.id === el.dataset.id)); },
@@ -1372,9 +1415,10 @@ const A = {
     if (wp) { const ts = now(); trips.forEach(t => { if (t.archived) t.bk = ts; }); }
     save();
     render(); if (MS) drawModal(true);
-    deliver(`旅行手账备份-${today().replaceAll('-', '')}.json`, new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
+    deliver(backupName(trips), new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
     if (skipped) toast(`已跳过 ${skipped} 本单独备份过的封存手账`, 3500); },
   import: () => $('#importIn').click(),
+  async 'import-confirm'(){ if (!PENDING_IMPORT) return; const fromTA = $('input[name=impWho]:checked')?.value === 'ta', data = PENDING_IMPORT.data; PENDING_IMPORT = null; closeModal(); await doImport(data, fromTA); },
   overview: () => openModal('overview'),
   summary: () => openModal('summary'),
   stats: () => openModal('stats'),
@@ -1524,7 +1568,7 @@ $('#expPhotoIn').addEventListener('change', async e => {
   try { const p = await importPhoto(f); const form = $('form[data-form=exp]'); if (!form) return; form.photo.value = p.id; $('#expph').innerHTML = `<img src="${p.data}" alt=""><button type="button" class="btn" data-act="exp-photo">📷 换一张</button>`; }
   catch (err) { toast('这张照片读不出来，换一张试试'); }
 });
-$('#importIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) doImport(f); });
+$('#importIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readImport(f); });
 
 let turnDir = '', lastPos = null;
 function render(){
