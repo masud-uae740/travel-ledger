@@ -130,7 +130,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .map svg{display:block;width:100%;height:auto}
 .map .empty{display:grid;place-items:center;aspect-ratio:2/1;font-size:17px;color:var(--ink3);border:0;background:transparent;width:100%}
 .note{font-size:13px;color:var(--ink3);text-align:right;margin-top:4px}
-.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
 .exp{list-style:none;margin:0;padding:0;font-size:17px}
 .exp li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
 .exp .ic{font-size:15px;-webkit-text-stroke:0}
@@ -203,6 +203,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .book-new span{font-size:54px;line-height:1;color:var(--cover)}
 .nag{margin:0 8px 18px;padding:10px 16px;border-radius:12px;background:#fff6dc;border:1.5px dashed #e3c46c;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .nag button{margin-left:auto}
+.nag-b{margin-left:auto;display:flex;gap:8px}.nag-b button{margin:0}
+.nag+.book{margin-top:0}
+@media (max-width:860px){.nag+.book{margin-top:62px}}
 
 /* buttons & forms */
 .btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-size:15px;color:var(--ink);white-space:nowrap}
@@ -216,8 +219,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea{width:100%;font:17px var(--hand);-webkit-text-stroke:.1px currentColor;padding:9px 12px;border:1.5px solid #d8cfbe;border-radius:10px;background:#fff;color:var(--ink);outline:none}
 .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--cover)}
 .f textarea{min-height:110px;line-height:1.6;resize:vertical}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
 .hint{font-size:13px;color:var(--ink3);margin-top:4px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{position:relative;font-size:15px;padding:7px 12px;border-radius:999px;background:#ece5d6;color:var(--ink);cursor:pointer;user-select:none;border:0}
@@ -292,6 +295,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sec2{font-size:18px;margin:18px 0 8px;-webkit-text-stroke:.18px currentColor}
 
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+body.lock #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 #toast div{background:rgba(28,35,44,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;animation:fade .2s;max-width:90vw;text-align:center}
 #toast div.undo{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 18px}
 #toast .undo button{border:0;background:var(--hl);color:var(--ink);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:700}
@@ -312,6 +316,54 @@ body.ro .edit-only{display:none!important}
 .ro-only{display:none!important}
 body.ro .ro-only{display:grid!important}
 
+/* 记一笔 */
+.modal.sheet{width:min(440px,100%);display:flex;flex-direction:column;overflow:hidden;padding:14px 16px 16px}
+.qx{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.qx-body{overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.qx-foot{flex:none;padding-top:10px}
+.qx button{touch-action:manipulation}
+.qx-days{display:flex;gap:6px;align-items:center;flex:none;padding-bottom:4px}
+.qx-days button,.qx .qx-days select{min-height:40px;border-radius:999px;border:0;background:#ece5d6;font:15px var(--hand);padding:0 12px;white-space:nowrap;color:var(--ink);width:auto}
+.qx-days button{flex:none}
+.qx .qx-days select{flex:0 1 auto;min-width:0;max-width:84px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+
+.qx .qx-days select.on{max-width:210px;text-overflow:clip;padding:0 10px}
+.qx-days .on,.qx .qx-days select.on{background:var(--cover);color:#fff}
+.qx-days .qx-x{margin-left:auto;background:transparent;font:20px var(--sans);color:var(--ink3);width:40px;padding:0;flex:none}
+.qx-tip{font-size:14px;color:var(--red);margin:2px 2px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qx-tip:empty{display:none}
+.qx-tip button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font-size:13px;min-height:30px}
+.qx-amt{text-align:center;padding:6px 0 8px}
+.qx-ex{font-size:15px;color:var(--ink3);min-height:22px;overflow-wrap:anywhere;line-height:22px}
+.qx-total{border:0;background:transparent;font:700 40px/1.15 var(--script);color:var(--ink);padding:0 10px;max-width:100%;overflow-wrap:anywhere}
+.qx-total.zero{color:#b3a994}
+.qx-conv{display:block;margin:2px auto 0;border:0;background:transparent;font-size:14px;color:var(--ink3);min-height:28px;padding:0 10px}
+.qx-conv u{color:var(--red);text-underline-offset:3px;margin-left:6px}
+.qx-cur{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:9px}
+.qx-cur::-webkit-scrollbar{display:none}
+.qx-cur button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:36px;padding:0 13px;font:15px var(--hand)}
+.qx-cur button:first-child{margin-left:auto}.qx-cur button:last-child{margin-right:auto}
+.qx-cur .on{background:var(--cover);border-color:var(--cover);color:#fff}
+.qx-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.qx-cats .chip{border-radius:10px;padding:0 2px;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden}
+.qx-cats.need{animation:shake .3s 2;outline:2px dashed var(--red);outline-offset:4px;border-radius:10px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qx-more{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;font:15px var(--hand);color:var(--ink2);min-height:42px;padding:0 4px;margin-top:4px}
+.qx-more span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qx-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.qx-keys button{border:1px solid #ddd3c0;background:#fff;border-radius:10px;min-height:48px;font:700 21px var(--sans);user-select:none;-webkit-user-select:none}
+.qx-keys button:active{background:#ece5d6}
+.qx-keys .op{background:#f9e7ae}
+.qx-keys .ok,.qx-save{grid-column:span 2;background:var(--red)!important;border-color:var(--red)!important;color:#fff;font:700 19px var(--hand)}
+.qx-row{display:flex;gap:8px}.qx-row button{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:16px var(--hand);padding:0 14px}
+.qx-row .qx-save{flex:1;font:700 19px var(--hand)}
+.qx-panel{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px}
+.qx-panel b{font-size:16px}
+.qx [hidden]{display:none!important}
+.xcur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:7px;font-size:16px}
+.xcur .btn{padding:8px 11px}
+.rate-live{font-size:13px;color:var(--ink3);margin-top:4px;line-height:1.5}
+.rate-live.odd{color:var(--red)}
 @media (max-width:860px){
   :root{--thick:.18px}
   body{padding:14px 10px 120px;font-size:16px}
@@ -338,11 +390,12 @@ body.ro .ro-only{display:grid!important}
   .photo .cap{right:64px;font-size:15px}
   .exp,.check{font-size:18px}
   .tasks .check{grid-template-columns:1fr;font-size:17px}
-  .cols{grid-template-columns:1fr}
+  .cols{grid-template-columns:minmax(0,1fr)}
   .pager{margin-right:0}
   .fab{right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
   .mask{place-items:end center;padding:0}
-  .modal,.modal.wide{border-radius:18px 18px 0 0;max-height:92vh;width:100%;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+  .modal,.modal.wide{border-radius:18px 18px 0 0;max-height:calc(var(--vv,100vh)*.94);width:100%;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+  .modal.sheet{width:100%;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
   .stat-grid{grid-template-columns:1fr}
   .re-row{grid-template-columns:84px 64px 1fr 30px}
   .hero{margin:0 4px 16px}
@@ -356,7 +409,7 @@ body.ro .ro-only{display:grid!important}
 <div id="toast" aria-live="polite"></div>
 <input type="file" id="photoIn" accept="image/*" multiple hidden>
 <input type="file" id="expPhotoIn" accept="image/*" hidden>
-<input type="file" id="importIn" accept=".json,application/json" hidden>
+<input type="file" id="importIn" accept=".json,.txt,application/json,text/plain" hidden>
 
 <script>
 'use strict';
@@ -379,7 +432,10 @@ const dot = s => s.replaceAll('-', '.');
 const md = s => { const d = D(s); return `${d.getMonth() + 1}月${d.getDate()}日`; };
 const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 
-const CUR = {JPY:['¥',0,'日元'],KRW:['₩',0,'韩元'],THB:['฿',0,'泰铢'],EUR:['€',2,'欧元'],USD:['$',2,'美元'],GBP:['£',2,'英镑'],HKD:['HK$',1,'港币'],MOP:['MOP$',1,'澳门元'],TWD:['NT$',0,'新台币'],SGD:['S$',2,'新加坡元'],MYR:['RM',2,'马币'],VND:['₫',0,'越南盾'],AUD:['A$',2,'澳元'],NZD:['NZ$',2,'新西兰元'],CHF:['CHF ',2,'瑞士法郎'],CNY:['¥',2,'人民币']};
+const CUR = {JPY:['¥',0,'日元'],KRW:['₩',0,'韩元'],THB:['฿',0,'泰铢'],EUR:['€',2,'欧元'],USD:['$',2,'美元'],GBP:['£',2,'英镑'],HKD:['HK$',1,'港币'],MOP:['MOP$',1,'澳门元'],TWD:['NT$',0,'新台币'],SGD:['S$',2,'新加坡元'],MYR:['RM',2,'马币'],VND:['₫',0,'越南盾'],AUD:['A$',2,'澳元'],NZD:['NZ$',2,'新西兰元'],CHF:['CHF ',2,'瑞士法郎'],CZK:['Kč ',2,'捷克克朗'],HUF:['Ft ',0,'匈牙利福林'],PLN:['zł ',2,'波兰兹罗提'],SEK:['SEK ',2,'瑞典克朗'],NOK:['NOK ',2,'挪威克朗'],DKK:['DKK ',2,'丹麦克朗'],ISK:['ISK ',0,'冰岛克朗'],TRY:['₺',2,'土耳其里拉'],CAD:['C$',2,'加元'],PHP:['₱',2,'菲律宾比索'],IDR:['Rp ',0,'印尼盾'],CNY:['¥',2,'人民币']};
+/* 参考汇率：1 单位外币 = 多少人民币，2026 年 12 月。只用来预填和检查有没有填反，实际以自己填的为准 */
+const REF = {EUR:7.143,USD:6.679,JPY:.04124,KRW:.005004,THB:.197,GBP:8.533,HKD:.8522,MOP:.8274,TWD:.2023,SGD:5.141,MYR:1.606,VND:.000256,AUD:4.352,NZD:3.598,CHF:7.723,CZK:.2916,HUF:.01954,PLN:1.615,SEK:.6356,NOK:.6699,DKK:.9557,ISK:.0526,TRY:.1294,CAD:4.65,PHP:.1042,IDR:.0003624,CNY:1};
+const refRate = c => REF[c] && REF[homeCur()] ? +(REF[c] / REF[homeCur()]).toPrecision(4) : 0;
 const curSym = c => (CUR[c] || [c + ' '])[0];
 const curDec = c => (CUR[c] || [0, 2])[1];
 const curName = c => (CUR[c] || [0, 0, c])[2];
@@ -388,6 +444,21 @@ const homeCur = () => S.profile.homeCur || 'CNY';
 const fmtL = (t, n) => curSym(t.cur) + fmtN(n, curDec(t.cur));
 const fmtH = n => homeCur() === 'CNY' ? fmtN(n, Math.abs(n) < 100 ? 1 : 0) + ' 元' : curSym(homeCur()) + fmtN(n, 2);
 const sameCur = t => t.cur === homeCur();
+const homeName = () => homeCur() === 'CNY' ? '元' : curName(homeCur());
+const fmtC = (c, n) => c === homeCur() && c === 'CNY' ? fmtN(n, 2) + ' 元' : curSym(c) + fmtN(n, curDec(c));
+/* 一笔账的 cur：local = 本子的主货币，home = 本币，其他 = 另外加的货币代码（汇率存在 t.curs） */
+const codeOf = (t, c) => !c || c === 'local' ? t.cur : c === 'home' ? homeCur() : c;
+const curKey = (t, code) => code === t.cur ? 'local' : code === homeCur() ? 'home' : code;
+const extraCurs = t => (t.curs || []).filter(x => x.id !== t.cur && x.id !== homeCur());
+const rateOf = (t, c) => { const k = codeOf(t, c); return k === homeCur() ? 1 : k === t.cur ? (+t.rate || 0) : (+(t.curs || []).find(x => x.id === k)?.rate || refRate(k)); };
+const rateIsRef = (t, c) => { const k = codeOf(t, c); return k !== homeCur() && (k === t.cur ? t.rateOk === false : (t.curs || []).find(x => x.id === k)?.ok === false); };
+const rateOdd = (code, r) => { const ref = refRate(code); return code !== homeCur() && ref > 0 && r > 0 && (r / ref > 1.6 || r / ref < .625); };
+function rateLive(code, r){
+  if (code === homeCur() || !(r > 0)) return '';
+  let b = 1; while (b * r < 5 && b < 1e7) b *= 10;
+  return `${curSym(code)}${fmtN(b)} ≈ ${fmtH(b * r)}` + (rateOdd(code, r) ? `。和参考价 ${refRate(code)} 差很多，是不是填反了？` : r === refRate(code) ? '（2026 年 12 月参考价）' : '');
+}
+const origTag = (t, e) => { const c = codeOf(t, e.cur); return c === t.cur ? '' : ` <span class="muted" style="font:12px var(--sans)">(${esc(fmtC(c, +e.amount || 0))})</span>`; };
 
 const TABC = ['var(--t1)','var(--t2)','var(--t3)','var(--t4)','var(--t5)','#d9c3a5'];
 const PAL = ['#8fb3cf','#8ccfc3','#a9cf8f','#b9a7d6','#e8a593','#efcd78','#e98a9a','#9fb0a0','#d6b38c','#7fa7a0'];
@@ -398,27 +469,27 @@ const WEATHERS = ['☀️','🌤️','⛅','☁️','🌧️','⛈️','❄️',
 const FOR = {us:['👫','我们俩'], ta:['💝','给 TA 的'], me:['🙋','我自己']};
 
 const TPL = {
-  jp: {name:'日本', cur:'JPY', rate:0.048,
+  jp: {name:'日本', cur:'JPY',
     cats:[['🚃','交通'],['🍜','餐饮'],['🎫','门票'],['🏠','住宿'],['🛍️','购物'],['🏪','便利店'],['🎁','伴手礼'],['📦','其他']],
     prep:['护照（检查有效期）','签证 / 入境材料','日元现金 + 银行卡','交通卡（Suica / ICOCA 等）','转换插头（按需）','境外流量 / eSIM','常用药','酒店与机票订单截图'],
     daily:['交通卡','充电宝','雨伞','零钱包'], tasks:['拍一张合照','一起吃一顿当地美食','给对方写一句话'],
     food:['拉面','寿司','烤肉','咖喱饭','乌冬面','天妇罗','居酒屋','便利店随便吃']},
-  kr: {name:'韩国', cur:'KRW', rate:0.0052,
+  kr: {name:'韩国', cur:'KRW',
     cats:[['🚇','交通'],['🍜','餐饮'],['🎫','门票'],['🏠','住宿'],['🛍️','购物'],['💄','美妆'],['☕','咖啡'],['📦','其他']],
     prep:['护照（检查有效期）','签证 / 入境材料','韩元现金 + 银行卡','交通卡','转换插头（按需）','境外流量 / eSIM','常用药','酒店与机票订单截图'],
     daily:['交通卡','充电宝','雨伞','护手霜'], tasks:['拍一张合照','一起吃炸鸡','给对方写一句话'],
     food:['烤肉','炸鸡','部队锅','参鸡汤','炒年糕','冷面','咖啡甜品','便利店随便吃']},
-  th: {name:'泰国', cur:'THB', rate:0.2,
+  th: {name:'泰国', cur:'THB',
     cats:[['🛺','交通'],['🍜','餐饮'],['🎫','门票'],['🏠','住宿'],['🛍️','购物'],['💆','按摩'],['🥭','水果'],['📦','其他']],
     prep:['护照（检查有效期）','签证 / 入境材料','泰铢现金 + 银行卡','防晒霜','驱蚊液','境外流量 / eSIM','常用药','酒店与机票订单截图'],
     daily:['防晒','墨镜','充电宝','纸巾'], tasks:['拍一张合照','一起做个按摩','给对方写一句话'],
     food:['冬阴功','绿咖喱','芒果糯米饭','泰式炒河粉','海鲜','夜市小吃','椰子冰淇淋','路边摊']},
-  eu: {name:'欧洲', cur:'EUR', rate:7.7,
+  eu: {name:'欧洲', cur:'EUR',
     cats:[['🚆','交通'],['🍝','餐饮'],['🎫','门票'],['🏠','住宿'],['🛍️','购物'],['☕','咖啡'],['🖼️','博物馆'],['📦','其他']],
     prep:['护照（检查有效期）','申根签证','欧元现金 + 银行卡','转换插头（按需）','境外流量 / eSIM','旅行保险','常用药','酒店与机票订单截图'],
     daily:['充电宝','雨伞','防盗小包','水杯'], tasks:['拍一张合照','一起喝杯咖啡','给对方写一句话'],
     food:['披萨','意面','牛排','可颂早餐','海鲜饭','冰淇淋','啤酒小馆','超市野餐']},
-  custom: {name:'自定义', cur:'USD', rate:7.2,
+  custom: {name:'自定义', cur:'USD',
     cats:[['🚃','交通'],['🍜','餐饮'],['🎫','门票'],['🏠','住宿'],['🛍️','购物'],['🎁','伴手礼'],['📦','其他']],
     prep:['身份证件','现金 + 银行卡','充电器 / 充电宝','常用药','订单截图'],
     daily:['充电宝','雨伞','纸巾'], tasks:['拍一张合照','一起吃一顿当地美食','给对方写一句话'],
@@ -439,18 +510,23 @@ function download(name, blob){ const a = document.createElement('a'); a.href = U
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 function canShareFile(file){ try { return IS_MOBILE && !!navigator.share && !!navigator.canShare && navigator.canShare({files: [file]}); } catch (e) { return false; } }
 // 必须在点击事件里同步调用（浏览器要求分享由用户点击触发）
-function shareNow(file){
+function shareNow(file, save = file, done){
+  const fall = () => { download(save.name, save); done && done(); toast('分享没成功，已存到「下载」文件夹', 4000); };
   try {
-    navigator.share({files: [file], title: file.name}).catch(err => { if (err && err.name === 'AbortError') return; download(file.name, file); toast('分享没成功，已改为下载'); });
+    navigator.share({files: [file], title: file.name}).then(() => done && done(), err => { if (err && err.name === 'AbortError') return; fall(); });
     return true;
-  } catch (e) { download(file.name, file); return false; }
+  } catch (e) { fall(); return false; }
 }
-let PENDING = null;
+let PENDING = null, PENDING_SAVE = null;
 // 把生成好的文件交给用户：手机上弹出「分享 / 保存」卡片，点一下唤起系统分享面板；不支持的就直接下载
-function deliver(name, blob, hint){
-  const file = new File([blob], name, {type: blob.type || 'application/octet-stream'});
-  if (!canShareFile(file)) { download(name, blob); return; }
-  PENDING = file; MS = {name: 'deliver', arg: {hint, prev: MS && MS.name !== 'deliver' ? MS : null}}; drawModal();
+// done：文件真的交出去之后才调用（在分享面板里点了取消就不算）
+function deliver(name, blob, hint, done){
+  const save = new File([blob], name, {type: blob.type || 'application/octet-stream'});
+  // 安卓的分享面板不收 .json，备份改成 .txt 再分享，内容一样，也能导入
+  const file = /Android/i.test(navigator.userAgent) && /\.json$/.test(name) ? new File([blob], name.replace(/\.json$/, '.txt'), {type: 'text/plain'}) : save;
+  if (!canShareFile(file)) { download(name, blob); done && done(); return; }
+  if (!MS) pushM();
+  PENDING = file; PENDING_SAVE = save; MS = {name: 'deliver', arg: {hint, done, prev: MS && MS.name !== 'deliver' ? MS : null}}; drawModal();
 }
 
 /* ============================== 照片存储 (IndexedDB) ============================== */
@@ -586,8 +662,8 @@ const nDays = t => Math.min(60, Math.max(1, diff(t.start, t.end) + 1));
 const dayDate = (t, i) => addDays(t.start, i - 1);
 const dayOf = (t, date) => { if (!validDate(date)) return null; const i = diff(t.start, date) + 1; return i >= 1 && i <= nDays(t) ? i : null; };
 const catOf = (t, id) => t.cats.find(c => c.id === id) || {icon: '📦', name: '其他'};
-const amtL = (t, e) => e.cur === 'home' ? (+e.amount || 0) / (t.rate || 1) : (+e.amount || 0);
-const amtH = (t, e) => e.cur === 'home' ? (+e.amount || 0) : (+e.amount || 0) * (t.rate || 0);
+const amtH = (t, e) => (+e.amount || 0) * rateOf(t, e.cur);
+const amtL = (t, e) => codeOf(t, e.cur) === t.cur ? (+e.amount || 0) : amtH(t, e) / (rateOf(t, 'local') || 1);
 /* 记账口径：day 0 = 行前已付（机票、酒店等出发前付的）；超出行程天数的记账（缩短行程后）不计入任何合计 */
 const liveExps = t => { const N = nDays(t); return t.exps.filter(e => e.day >= 0 && e.day <= N); };
 const hiddenExps = t => t.exps.filter(e => e.day > nDays(t));
@@ -600,19 +676,20 @@ const dayName = (t, i) => i === 0 ? '行前已付' : `Day${pad(i)}`;
 
 function newTrip({tpl = 'jp', title, dest, start, end, cur, rate, from}){
   const T = TPL[tpl] || TPL.custom;
-  const t = {id: 't_' + uid(), tpl, title: title || `${dest || T.name}之旅`, dest: dest || T.name, start, end, cur: cur || T.cur, rate: +rate || T.rate,
+  const t = {id: 't_' + uid(), tpl, title: title || `${dest || T.name}之旅`, dest: dest || T.name, start, end, cur: cur || T.cur, rate: +rate || refRate(cur || T.cur), curs: [],
     budgetTotal: 0, budgetDaily: 0, archived: false, cover: '', createdAt: now(), updatedAt: now(),
     cats: T.cats.map(([icon, name]) => ({id: 'c_' + uid(), icon, name, noDaily: name === '住宿'})),
     dayTpl: {checklist: [...T.daily], tasks: [...T.tasks]}, wheel: [...T.food],
     days: {}, exps: [], prep: {checklist: T.prep.map(text => ({id: uid(), text, done: false})), wish: [], fund: {goal: 0, deps: []}}, caps: [], deleted: {}};
   if (from) {
-    t.tpl = from.tpl || tpl; t.cur = cur || from.cur; t.rate = +rate || from.rate; t.budgetDaily = from.budgetDaily || 0;
+    t.tpl = from.tpl || tpl; t.cur = cur || from.cur; t.rate = +rate || refRate(t.cur); t.curs = extraCurs(from).filter(x => x.id !== t.cur).map(x => ({...x, ok: false})); t.budgetDaily = from.budgetDaily || 0;
     t.cats = from.cats.map(c => ({id: 'c_' + uid(), icon: c.icon, name: c.name, noDaily: !!c.noDaily}));
     t.dayTpl = {checklist: [...(from.dayTpl?.checklist || [])], tasks: [...(from.dayTpl?.tasks || [])]};
     t.prep.checklist = from.prep.checklist.map(x => ({id: uid(), text: x.text, done: false}));
     t.prep.wish = from.prep.wish.filter(w => !w.done).map(w => ({...w, id: uid(), done: false, updatedAt: now()}));
     t.wheel = [...(from.wheel || T.food)];
   }
+  t.rateOk = t.rate !== refRate(t.cur);
   return t;
 }
 function getDay(t, i){
@@ -699,7 +776,7 @@ function mergeTrip(a, b){ const t = mergeObj(a, b, (b.updatedAt || 0) > (a.updat
 async function gcPhotos(){
   try {
     const used = new Set();
-    for (const t of S.trips) { if (t.cover) used.add(t.cover); for (const k in t.days) (t.days[k].photos || []).forEach(x => used.add(x)); t.exps.forEach(e => e.photo && used.add(e.photo)); }
+    for (const t of S.trips) { if (t.cover) used.add(t.cover); for (const k in t.days) (t.days[k].photos || []).forEach(x => used.add(x)); t.exps.forEach(e => e.photo && used.add(e.photo)); const d = draftOf(t); if (d && d.photo) used.add(d.photo); }
     for (const k of await DB.keys()) if (!used.has(k)) { await DB.del(k); PC.delete(k); }
   } catch (e) {}
 }
@@ -714,7 +791,7 @@ function route(){
 }
 function cur(){ const r = route(); const t = r.view === 'trip' ? S.trips.find(x => x.id === r.id) : null; if (t && r.page === 'day') r.day = Math.min(Math.max(1, r.day), nDays(t)); return {t, r}; }
 function autoPage(t){ const i = dayOf(t, today()); if (i) return 'd/' + i; return diff(today(), t.start) > 0 ? 'prep' : 'd/1'; }
-const go = h => { location.hash = h; };
+const go = h => { clearTimeout(backT); if (history.state?.m) location.replace(h); else location.hash = h; };
 
 /* ============================== 公共片段 ============================== */
 const LOGO = `<svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><circle cx="31" cy="9" r="6" fill="#c23f33"/><path d="M2 32 L16 12 L22 20 L28 14 L44 32 Z" fill="#2f4a5f"/><path d="M13 16 L16 12 L19 16 L17 15 L16 17 L15 15 Z" fill="#fff"/></svg>`;
@@ -785,13 +862,22 @@ function budgetBar(spent, budget, t, label){
 }
 
 /* ============================== 书架 ============================== */
+const nagOff = () => { try { return localStorage.getItem('tl.nagOff') === today(); } catch (e) { return false; } };
+/* 旅行中（到回来后一周内）每 3 天提醒备份一次；上次备份后没再改动就不提醒 */
+const NAG_DAYS = 3;
+function tripNag(t){
+  const td = today(); if (t.sample || t.archived || nagOff() || td < t.start || diff(t.end, td) > 7) return '';
+  const last = Math.max(P().lastBackup || 0, t.bk || 0), day = last ? ds(new Date(last)) : '';
+  if ((t.updatedAt || 0) <= last || diff(day > t.start ? day : t.start, td) < NAG_DAYS) return '';
+  return `<div class="nag h">💾 ${last ? `${diff(day, td)} 天没备份了` : '这趟旅行还没备份过'}。账只存在这部手机里，存一份到云端吧。<span class="nag-b"><button class="btn" data-act="nag-off">明天再说</button><button class="btn dark" data-act="export">立即备份</button></span></div>`;
+}
 function renderShelf(){
   document.body.classList.remove('ro');
   const trips = [...S.trips].sort((a, b) => b.start.localeCompare(a.start));
   const n = togetherDays(), places = new Set(S.trips.filter(t => !t.sample).map(t => t.dest)).size;
   const lb = P().lastBackup, hasData = S.trips.some(t => !t.sample && (t.exps.length || Object.keys(t.days).length));
-  const nag = hasData && (!lb || diff(ds(new Date(lb)), today()) > 30)
-    ? `<div class="nag h">💾 ${lb ? `上次备份是 ${diff(ds(new Date(lb)), today())} 天前` : '还没有备份过'}。手账只存在这个浏览器里，记得导出备份文件存到网盘或电脑。<button class="btn" data-act="export">立即备份</button></div>` : '';
+  const nag = S.trips.map(tripNag).find(Boolean) || (hasData && !nagOff() && (!lb || diff(ds(new Date(lb)), today()) > 30)
+    ? `<div class="nag h">💾 ${lb ? `上次备份是 ${diff(ds(new Date(lb)), today())} 天前` : '还没有备份过'}。手账只存在这个浏览器里，记得导出备份文件存到网盘或电脑。<button class="btn" data-act="export">立即备份</button></div>` : '');
   $('#app').innerHTML = `<header class="top"><div class="brand">${LOGO}<h1 class="h">我们的旅行手账</h1>${coupleHTML()}</div><nav class="nav h"><button data-act="settings">⚙️ 设置与备份</button></nav></header>
   <div class="hero h">${n > 0 ? `在一起第 <b>${fmtN(n)}</b> 天 · ` : ''}一起写了 <b>${S.trips.filter(t => !t.sample).length}</b> 本手账${places ? ` · 去过 <b>${places}</b> 个地方` : ''}</div>
   ${nag}
@@ -836,6 +922,7 @@ function renderTrip(t, r){
   $('#app').innerHTML = `<header class="top"><div class="brand"><button class="back h" data-go="#/">← 书架</button><h1 class="h">${esc(t.title)}<span class="seal">旅</span></h1>${coupleHTML()}</div>
     <nav class="nav h">${NAV.map(([a, l]) => `<button data-act="${a}">${l}</button>`).join('')}</nav></header>
     ${t.archived ? `<div class="banner h">📕 这本手账已封存，现在是回忆模式（只读）。<button class="btn" data-act="unarchive" data-id="${t.id}">🔓 解封修改</button></div>` : ''}
+    ${tripNag(t)}
     <section class="book ${turnDir ? 'turn-' + turnDir : ''}">${tabs}<div class="rings">${'<i></i>'.repeat(16)}</div>${pages}</section>
     <div class="pager h"><a href="${prev || '#'}" class="${prev ? '' : 'dis'}">← ${r.page === 'day' && r.day === 1 ? '行前' : '前一天'}</a><span>${r.page === 'prep' ? '<b>行前</b>' : `<b>${pad(r.day)}</b> / ${pad(N)}`}</span><a href="${next || '#'}" class="${next ? '' : 'dis'}">${r.page === 'prep' ? 'Day01' : '后一天'} →</a></div>
     <div class="swipe-hint">← 左右滑动翻页 →</div>
@@ -922,7 +1009,7 @@ function prepPages(t){
     </div>
     <div class="blk">
       <h2 class="sec-h h"><span class="ic">🎫</span> <span class="mk yl">行前已付</span><span class="more" style="cursor:default">算进总花销，不算每日预算</span></h2>
-      ${pre.length ? `<ul class="mini h">${pre.map(e => `<li class="click" data-act="add-exp" data-id="${e.id}" style="cursor:pointer"><span>${esc(catOf(t, e.cat).icon)} ${esc(e.note || catOf(t, e.cat).name)}</span><b class="amt">${fmtL(t, amtL(t, e))}${e.cur === 'home' && !sameCur(t) ? ` <span class="muted" style="font:12px var(--sans)">(${fmtH(+e.amount)})</span>` : ''}</b></li>`).join('')}</ul>
+      ${pre.length ? `<ul class="mini h">${pre.map(e => `<li class="click" data-act="add-exp" data-id="${e.id}" style="cursor:pointer"><span>${esc(catOf(t, e.cat).icon)} ${esc(e.note || catOf(t, e.cat).name)}</span><b class="amt">${fmtL(t, amtL(t, e))}${origTag(t, e)}</b></li>`).join('')}</ul>
       <div class="kv h" style="margin-top:6px"><span>合计</span><b>${fmtL(t, preTotal)}${sameCur(t) ? '' : ` ≈ ${fmtH(preTotal * t.rate)}`}</b></div>` : '<div class="empty-tip h">机票、酒店、通票、保险这些出发前就付了的，记在这里。</div>'}
       <div class="btns edit-only" style="margin-top:8px"><button class="btn" data-act="add-exp" data-day="0">＋ 记一笔行前花销</button></div>
     </div>
@@ -941,45 +1028,62 @@ function prepPages(t){
 
 /* ============================== 弹窗 ============================== */
 let MS = null;
-function openModal(name, arg){ MS = {name, arg}; drawModal(); }
+let backT = 0;
+/* 打开弹窗时多压一条历史记录：安卓按返回先关弹窗，不会翻走页面 */
+function pushM(){ clearTimeout(backT); if (!history.state?.m) { try { history.pushState({m: 1}, ''); } catch (e) {} } }
+function openModal(name, arg){ clearTimeout(backT); if (!MS) pushM(); MS = {name, arg}; drawModal(); }
 function drawModal(keepScroll){
   const root = $('#modal');
   if (!MS) { root.innerHTML = ''; document.body.classList.remove('lock'); return; }
   const st = keepScroll ? $('.modal', root)?.scrollTop : 0;
   const {t} = cur(); const m = MODALS[MS.name](t, MS.arg);
-  root.innerHTML = `<div class="mask"><div class="modal ${m.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(m.title.replace(/<[^>]+>/g, ''))}"><h3 class="mh h">${m.title}<button class="x" data-act="close" aria-label="关闭">✕</button></h3>${m.sub ? `<div class="sub h">${m.sub}</div>` : ''}${m.body}</div></div>`;
+  root.innerHTML = `<div class="mask"><div class="modal ${m.wide ? 'wide' : ''} ${m.sheet ? 'sheet' : ''}" role="dialog" aria-modal="true" aria-label="${esc(m.title.replace(/<[^>]+>/g, ''))}">${m.sheet ? '' : `<h3 class="mh h">${m.title}<button class="x" data-act="close" aria-label="关闭">✕</button></h3>`}${m.sub ? `<div class="sub h">${m.sub}</div>` : ''}${m.body}</div></div>`;
   document.body.classList.add('lock');
   if (st) $('.modal', root).scrollTop = st;
+  fitView();
   hydrate(root); m.mount && m.mount(root);
 }
-function closeModal(){ MS = null; drawModal(); }
+function closeModal(){ const had = !!MS; saveDraft(); MS = null; drawModal(); if (had && history.state?.m) { clearTimeout(backT); backT = setTimeout(() => { if (!MS && history.state?.m) history.back(); }, 0); } }
+window.addEventListener('popstate', () => { if (MS && !history.state?.m) { saveDraft(); MS = null; drawModal(); } });
+/* 手机键盘弹出来时，弹窗缩到键盘上方，保存按钮不会被挡住 */
+function fitView(){ const v = window.visualViewport, m = $('.mask'); if (!v || v.scale > 1.05) return; document.documentElement.style.setProperty('--vv', v.height + 'px'); if (m && IS_MOBILE) { m.style.bottom = 'auto'; m.style.top = v.offsetTop + 'px'; m.style.height = v.height + 'px'; } const el = document.activeElement; if (el && el.matches('.modal input,.modal textarea')) el.scrollIntoView({block: 'nearest'}); }
+window.visualViewport?.addEventListener('resize', fitView); window.visualViewport?.addEventListener('scroll', fitView);
 function commit(t, keepModal = true){ if (t) t.updatedAt = now(); save(); render(); if (MS && keepModal) drawModal(true); }
 function W(){ const {t} = cur(); if (!t) return null; if (t.archived) { toast('这本手账已封存，先解封才能修改'); return null; } return t; }
 
 const MODALS = {
   /* ---- 记一笔 ---- */
   exp(t, arg){
-    const id = typeof arg === 'string' ? arg : null, want = arg && typeof arg === 'object' ? arg.day : undefined;
-    const e = id ? t.exps.find(x => x.id === id) : null, {r} = cur();
-    const defDay = e ? e.day : want !== undefined ? want : r.page === 'day' ? r.day : (dayOf(t, today()) || (r.page === 'prep' && diff(today(), t.start) > 0 ? 0 : 1));
-    const tm = e ? e.time : new Date().toTimeString().slice(0, 5);
+    const X = MS.x || (MS.x = initExp(t, arg)), td = dayOf(t, today()), N = nDays(t);
     const radio = (name, val, label, on, cls = '') => `<label class="chip ${cls}"><input type="radio" name="${name}" value="${esc(val)}" ${on ? 'checked' : ''}>${label}</label>`;
-    return {title: e ? '改一笔' : '记一笔', sub: `${esc(t.title)}`, body: `<form class="f" data-form="exp" data-id="${e ? e.id : ''}">
-      <div class="amtrow"><span class="sym" id="sym">${curSym(e && e.cur === 'home' ? homeCur() : t.cur)}</span><input name="amount" type="number" inputmode="decimal" step="any" min="0" required placeholder="0" value="${e ? esc(e.amount) : ''}" aria-label="金额"></div>
-      <div class="conv" id="conv"></div>
-      ${sameCur(t) ? '<input type="hidden" name="cur" value="local">' : `<div class="chips" style="justify-content:center">${radio('cur', 'local', `${curName(t.cur)} ${curSym(t.cur)}`, !e || e.cur !== 'home')}${radio('cur', 'home', `${curName(homeCur())}`, e && e.cur === 'home')}</div>`}
-      <label class="l">分类</label><div class="chips h">${t.cats.map((c, k) => radio('cat', c.id, `${esc(c.icon)} ${esc(c.name)}`, e ? e.cat === c.id : k === 0)).join('')}</div>
-      <label class="l">这笔是</label><div class="chips h">${Object.entries(FOR).map(([k, [ic, nm]]) => radio('for', k, `${ic} ${nm.replace('TA', esc(P().ta.name))}`, (e ? e.for : 'us') === k, k === 'ta' ? 'pk' : '')).join('')}</div>
-      <label class="l">好不好吃 / 值不值（可不选）</label><div class="chips h">${radio('rating', '', '不评价', !e || !e.rating)}${Object.entries(RATE).map(([k, [ic, nm]]) => radio('rating', k, `${ic} ${nm}`, e && e.rating === k, 'pk')).join('')}</div>
-      <div class="g2"><div><label class="l">哪一天</label><select name="day"><option value="0" ${defDay === 0 ? 'selected' : ''}>🎫 行前已付（机票、酒店…）</option>${Array.from({length: nDays(t)}, (_, k) => `<option value="${k + 1}" ${k + 1 === defDay ? 'selected' : ''}>Day${pad(k + 1)} · ${md(dayDate(t, k + 1))}${t.days[k + 1]?.city ? ' · ' + esc(t.days[k + 1].city) : ''}</option>`).join('')}</select></div>
-      <div><label class="l">时间</label><input name="time" type="time" value="${esc(tm)}"></div></div>
-      <label class="l">备注</label><input name="note" maxlength="40" placeholder="比如：岚山 三色团子" value="${e ? esc(e.note) : ''}" autocomplete="off">
-      <div class="sug h" id="noteSug"></div>
-      <label class="cb h"><input type="checkbox" name="food" ${e && e.food ? 'checked' : ''}> 🍡 收入美食图鉴</label>
-      <input type="hidden" name="photo" value="${e ? esc(e.photo || '') : ''}">
-      <div class="expph" id="expph">${e && e.photo ? `<img data-pid="${e.photo}" alt="">` : ''}<button type="button" class="btn" data-act="exp-photo">📷 ${e && e.photo ? '换一张' : '加张照片'}</button></div>
-      <div class="btns"><button class="btn pri wide h">记 好 了</button>${e ? `<button type="button" class="btn danger" data-act="exp-del" data-id="${e.id}">删除这笔</button>` : ''}</div>
-    </form>`, mount(root){ const f = $('form', root); const up = () => updConv(t, f); f.addEventListener('input', up); f.addEventListener('change', up); up(); if (!e) setTimeout(() => f.amount.focus(), 60); noteSuggest(t, f); }};
+    const quick = td ? [td > 1 ? [td - 1, `昨天 Day${pad(td - 1)}`] : [0, '行前'], [td, `今天 Day${pad(td)}`]] : [[0, '行前已付']];
+    const curs = [['local', sameCur(t) ? curName(t.cur) : `${curName(t.cur)} ${curSym(t.cur)}`], ...extraCurs(t).map(x => [x.id, curName(x.id)]), ...(sameCur(t) ? [] : [['home', curName(homeCur())]])];
+    const dec = curDec(codeOf(t, X.cur)) > 0;
+    return {title: X.id ? '改一笔' : '记一笔', sheet: true, body: `<form class="qx" data-form="exp" data-id="${esc(X.id || '')}" novalidate>
+      <div class="qx-days">${quick.map(([i, l]) => `<button type="button" data-qx="day" data-v="${i}" class="${X.day === i ? 'on' : ''}">${l}</button>`).join('')}<select id="qx-day" aria-label="选别的日子" class="${quick.some(q => q[0] === X.day) ? '' : 'on'}"><option value="">${td ? '其他' : '哪一天'} ▾</option>${[0, ...Array.from({length: N}, (_, k) => k + 1)].filter(i => !quick.some(q => q[0] === i)).map(i => `<option value="${i}" ${X.day === i ? 'selected' : ''}>${i ? `Day${pad(i)} · ${md(dayDate(t, i))}${t.days[i]?.city ? ' · ' + esc(t.days[i].city) : ''}` : '行前已付（机票、酒店…）'}</option>`).join('')}</select><button type="button" class="qx-x" data-act="close" aria-label="关闭">✕</button></div>
+      <div class="qx-tip" id="qx-tip"></div>
+      <div class="qx-body">
+        <div class="qx-amt"><div class="qx-ex" id="qx-ex"></div><button type="button" class="qx-total" id="qx-total" data-qx="keys" aria-live="polite"></button><button type="button" class="qx-conv" id="qx-conv" data-qx="rate"></button></div>
+        <div class="qx-cur" role="group" aria-label="货币">${curs.map(([k, l]) => `<button type="button" data-qx="cur" data-v="${k}" class="${X.cur === k ? 'on' : ''}">${esc(l)}</button>`).join('')}<button type="button" data-qx="addcur">＋ 货币</button></div>
+        <div class="qx-cats h" role="group" aria-label="分类">${t.cats.map(c => radio('cat', c.id, `${esc(c.icon)} ${esc(c.name)}`, X.cat === c.id)).join('')}</div>
+        <button type="button" class="qx-more" data-qx="more"><span id="qx-sum"></span><span>${X.more ? '收起 ▴' : '展开 ▾'}</span></button>
+        <div class="f" ${X.more ? '' : 'hidden'}>
+          <label class="l" style="margin-top:0">备注</label><input name="note" maxlength="80" placeholder="比如：蚵仔煎 甜不辣 青草茶" value="${esc(X.note)}" autocomplete="off" enterkeyhint="done">
+          <div class="sug h" id="noteSug"></div>
+          <label class="l">好不好吃 / 值不值</label><div class="chips h">${radio('rating', '', '不评价', !X.rating)}${Object.entries(RATE).map(([k, [ic, nm]]) => radio('rating', k, `${ic} ${nm}`, X.rating === k, 'pk')).join('')}</div>
+          <label class="l">这笔是</label><div class="chips h">${Object.entries(FOR).map(([k, [ic, nm]]) => radio('for', k, `${ic} ${nm.replace('TA', esc(P().ta.name))}`, X.for === k, k === 'ta' ? 'pk' : '')).join('')}</div>
+          <label class="l">时间</label><input name="time" type="time" value="${esc(X.time)}">
+          <label class="cb h"><input type="checkbox" name="food" ${X.food ? 'checked' : ''}> 🍡 收入美食图鉴</label>
+          <input type="hidden" name="photo" value="${esc(X.photo)}">
+          <div class="expph" id="expph">${X.photo ? `<img data-pid="${esc(X.photo)}" alt="">` : ''}<button type="button" class="btn" data-act="exp-photo">📷 ${X.photo ? '换一张' : '加张照片'}</button></div>
+          ${X.id ? `<div class="btns"><button type="button" class="btn danger" data-act="exp-del" data-id="${esc(X.id)}">删除这笔</button></div>` : ''}
+        </div>
+      </div>
+      <div class="qx-foot">
+        ${X.panel ? curPanel(t, X.panel) : X.more ? `<div class="qx-row"><button type="button" data-qx="keys">改金额</button><button class="qx-save">记 好 了</button></div>`
+        : `<div class="qx-keys">${['1', '2', '3', '⌫', '4', '5', '6', '+', '7', '8', '9', '×2', dec ? '.' : '00', '0'].map(k => `<button type="button" data-key="${k}" class="${/[⌫+×]/.test(k) ? 'op' : ''}" ${k === '⌫' ? 'aria-label="删一位，长按清空"' : ''}>${k}</button>`).join('')}<button class="ok">记 好 了</button></div>`}
+      </div>
+    </form>`, mount(root){ mountExp(t, $('form.qx', root)); }};
   },
   dayExps(t, i){
     const list = dayExps(t, i), total = sum(list.map(e => amtL(t, e)));
@@ -1028,6 +1132,7 @@ const MODALS = {
       <div class="grand h">${pre.length ? '含行前 · ' : ''}${N} 日合计 <b>${fmtL(t, total)}</b></div>${sameCur(t) ? '' : `<div class="cny" style="text-align:left">≈ ${fmtH(total * t.rate)}</div>`}
       ${t.budgetTotal ? budgetBar(total, t.budgetTotal, t, '总预算') : ''}
       <div class="cats h">${cats.map(([c, v]) => `<div><span>${esc(c.icon)} ${esc(c.name)}</span><span>${fmtL(t, v)}</span></div>`).join('') || '<span class="muted">还没有记账</span>'}</div>
+      ${(() => { const m = {}; live.forEach(e => { const c = codeOf(t, e.cur); m[c] = (m[c] || 0) + (+e.amount || 0); }); const k = Object.keys(m); return k.length > 1 ? `<div class="hint h" style="font-size:14px;padding:6px 0 2px">按币种：${k.map(c => `${esc(curName(c))} ${esc(fmtC(c, m[c]))}`).join(' · ')}</div>` : ''; })()}
       <div class="us h"><div><b>${st.meals}</b>一起吃的饭</div><div><b>${fmtL(t, st.gifts)}</b>给 ${esc(P().ta.name)} 的礼物</div><div><b>${st.tasks}</b>完成情侣任务</div></div>
       ${pre.length ? dayRow(0, '行前已付', '') : ''}
       ${Array.from({length: N}, (_, k) => dayRow(k + 1, `DAY ${pad(k + 1)}`, t.days[k + 1]?.city || '')).join('')}
@@ -1108,7 +1213,11 @@ const MODALS = {
     return {title: '⚙️ 本子设置', sub: esc(t.title), body: `<form class="f" data-form="trip">
       <div class="g2"><div><label class="l">标题</label><input name="title" value="${esc(t.title)}" maxlength="20" required></div><div><label class="l">目的地</label><input name="dest" value="${esc(t.dest)}" maxlength="12" required></div></div>
       <div class="g2"><div><label class="l">出发</label><input type="date" name="start" value="${t.start}" required></div><div><label class="l">回来</label><input type="date" name="end" value="${t.end}" required></div></div>
-      <div class="g2"><div><label class="l">当地货币</label><select name="cur">${curOptions(t.cur)}</select></div><div><label class="l">汇率：1 当地币 = ? ${homeCur() === 'CNY' ? '元' : homeCur()}</label><input name="rate" type="number" step="any" min="0" value="${t.rate}" required></div></div>
+      <div class="g2"><div><label class="l">当地货币</label><select name="cur">${curOptions(t.cur)}</select></div><div><label class="l">汇率：1 当地币 = ? ${homeName()}</label><input name="rate" type="number" inputmode="decimal" step="any" min="0" value="${sameCur(t) ? 1 : t.rate}" required></div></div>
+      <div class="rate-live" data-live></div>
+      <label class="l">其他货币（1 外币 = ? ${homeName()}）</label>
+      <div id="xcurs">${extraCurs(t).map(x => xcurRow(t, x.id, x.rate)).join('')}</div>
+      <select data-addcur aria-label="加一种货币"><option value="">＋ 加一种货币</option>${curChoices(t)}</select>
       <div class="hint">汇率需要自己填（离线使用，不会自动更新）。改了以后，所有折算都会按新汇率重算。</div>
       <div class="g2"><div><label class="l">总预算（${curSym(t.cur)}）</label><input name="budgetTotal" type="number" step="any" min="0" value="${t.budgetTotal || ''}"></div><div><label class="l">每日预算（${curSym(t.cur)}）</label><input name="budgetDaily" type="number" step="any" min="0" value="${t.budgetDaily || ''}"></div></div>
       <label class="l">花销分类（每行一个：图标 名称）</label><textarea name="cats">${esc(t.cats.map(c => `${c.icon} ${c.name}`).join('\n'))}</textarea>
@@ -1122,7 +1231,13 @@ const MODALS = {
         <button class="btn" data-act="template" data-id="${t.id}">📑 用作模板开新旅程</button>
         <button class="btn" data-act="memory" data-id="${t.id}">🖼️ 导出回忆版网页</button>
         <button class="btn" data-act="trip-backup" data-id="${t.id}">💾 单独备份这本</button>
-        <button class="btn danger" data-act="trip-del" data-id="${t.id}">删除这本</button></div>`};
+        <button class="btn danger" data-act="trip-del" data-id="${t.id}">删除这本</button></div>`, mount(root){ const f = $('form[data-form=trip]', root);
+      f.addEventListener('change', e => {
+        if (e.target.name === 'cur') { const c = e.target.value, x = extraCurs(t).find(v => v.id === c); f.elements.rate.value = c === t.cur ? (sameCur(t) ? 1 : t.rate) : x ? x.rate : refRate(c); }
+        if (e.target.matches('[data-addcur]') && e.target.value) { const c = e.target.value; $('#xcurs').insertAdjacentHTML('beforeend', xcurRow(t, c, refRate(c))); e.target.querySelector(`option[value="${c}"]`).remove(); e.target.value = ''; $(`[data-xc="${c}"] input`).focus(); }
+      });
+      f.addEventListener('click', e => { const b = e.target.closest('[data-xdel]'); if (!b) return; const n = t.exps.filter(x => x.cur === b.dataset.xdel).length; if (n) return toast(`有 ${n} 笔账用的是${curName(b.dataset.xdel)}，不能删`); b.closest('.xcur').remove(); });
+      bindRate(f); }};
   },
   /* ---- 新建 ---- */
   newTrip(_, fromId){
@@ -1132,10 +1247,11 @@ const MODALS = {
       ${from ? `<input type="hidden" name="from" value="${from.id}"><input type="hidden" name="tpl" value="${from.tpl || 'custom'}">` : `<label class="l">模板</label><div class="chips h">${Object.entries(TPL).map(([k, v], i) => `<label class="chip"><input type="radio" name="tpl" value="${k}" ${i === 0 ? 'checked' : ''}>${v.name}</label>`).join('')}</div>`}
       <div class="g2"><div><label class="l">目的地</label><input name="dest" required maxlength="12" placeholder="北海道" value="${from ? esc(from.dest) : ''}"></div><div><label class="l">标题（可不填）</label><input name="title" maxlength="20" placeholder="北海道七日手账"></div></div>
       <div class="g2"><div><label class="l">出发</label><input type="date" name="start" value="${st}" required></div><div><label class="l">回来</label><input type="date" name="end" value="${addDays(st, 4)}" required></div></div>
-      <div class="g2"><div><label class="l">当地货币</label><select name="cur">${curOptions(from ? from.cur : TPL.jp.cur)}</select></div><div><label class="l">汇率：1 当地币 = ? ${homeCur() === 'CNY' ? '元' : homeCur()}</label><input name="rate" type="number" step="any" min="0" value="${from ? from.rate : TPL.jp.rate}" required></div></div>
-      <div class="hint">⚠️ 预填的是示例汇率，出发前请改成实际汇率（本子设置里随时能改）。</div>
+      <div class="g2"><div><label class="l">当地货币</label><select name="cur">${curOptions(from ? from.cur : TPL.jp.cur)}</select></div><div><label class="l">汇率：1 当地币 = ? ${homeName()}</label><input name="rate" type="number" inputmode="decimal" step="any" min="0" value="${refRate(from ? from.cur : TPL.jp.cur)}" required></div></div>
+      <div class="rate-live" data-live></div>
+      <div class="hint">预填的是参考价，出发前改成实际汇率更准。去好几个国家的话，其他货币到了再加，记账时点「＋ 货币」就行。</div>
       <div class="btns"><button class="btn pri wide h">开 始</button></div></form>`,
-      mount(root){ const f = $('form', root); f.addEventListener('change', e => { if (e.target.name === 'tpl') { const T = TPL[e.target.value]; f.cur.value = T.cur; f.rate.value = T.rate; } }); }};
+      mount(root){ const f = $('form', root); if (from) f.rate.value = refRate(from.cur); f.addEventListener('change', e => { if (e.target.name === 'tpl') f.elements.cur.value = TPL[e.target.value].cur; if (e.target.name === 'tpl' || e.target.name === 'cur') f.elements.rate.value = refRate(f.elements.cur.value); }); bindRate(f); }};
   },
   /* ---- 文件准备好了（手机分享） ---- */
   deliver(_, arg){
@@ -1185,7 +1301,7 @@ const MODALS = {
 
 function expRow(t, e, sub){
   const c = catOf(t, e.cat);
-  return `<div class="row ${sub ? 'sub2' : ''} click h" data-act="add-exp" data-id="${e.id}"><span>${esc(c.icon)} ${esc(e.note || c.name)}${e.for === 'ta' ? '<span class="gift">💝 给TA</span>' : ''}${e.rating ? ' ' + RATE[e.rating][0] : ''}${sub ? '' : ` <span class="muted" style="font-size:13px">${esc(e.time || '')}</span>`}</span><span class="v">${fmtL(t, amtL(t, e))}${e.cur === 'home' && !sameCur(t) ? ` <span class="muted" style="font:12px var(--sans)">(${fmtH(+e.amount)})</span>` : ''}</span></div>`;
+  return `<div class="row ${sub ? 'sub2' : ''} click h" data-act="add-exp" data-id="${e.id}"><span>${esc(c.icon)} ${esc(e.note || c.name)}${e.for === 'ta' ? '<span class="gift">💝 给TA</span>' : ''}${e.rating ? ' ' + RATE[e.rating][0] : ''}${sub ? '' : ` <span class="muted" style="font-size:13px">${esc(e.time || '')}</span>`}</span><span class="v">${fmtL(t, amtL(t, e))}${origTag(t, e)}</span></div>`;
 }
 /* 记一笔：输入备注时提示以前写过的，点一下自动带上分类 */
 function noteIndex(){
@@ -1207,14 +1323,119 @@ function noteSuggest(t, f){
   };
   box.addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (!b) return; ev.stopPropagation(); const x = all[+b.dataset.k];
     f.note.value = x.note; const c = t.cats.find(c => c.name === x.cat); if (c) { const r = f.querySelector(`input[name=cat][value="${c.id}"]`); if (r) r.checked = true; }
-    if (x.food) f.food.checked = true; draw(); if (!(+f.amount.value > 0)) f.amount.focus(); });
+    if (x.food) f.food.checked = true; draw(); f.dispatchEvent(new Event('input')); });
   f.note.addEventListener('input', draw); draw();
 }
 function curOptions(sel){ const keys = Object.keys(CUR); if (sel && !CUR[sel]) keys.push(sel); return keys.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${k} ${CUR[k] ? CUR[k][2] : ''}</option>`).join(''); }
-function updConv(t, f){
-  const v = +f.amount.value || 0, isHome = f.elements.cur?.value === 'home';
-  $('#sym').textContent = curSym(isHome ? homeCur() : t.cur);
-  $('#conv').textContent = sameCur(t) || !v ? '' : isHome ? `≈ ${fmtL(t, v / t.rate)}` : `≈ ${fmtH(v * t.rate)}`;
+const curChoices = t => Object.keys(CUR).filter(c => c !== t.cur && c !== homeCur() && !extraCurs(t).some(x => x.id === c)).map(c => `<option value="${c}">${c} ${curName(c)}</option>`).join('');
+const xcurRow = (t, c, r) => `<div class="xcur" data-xc="${c}"><span class="h">${esc(curName(c))}</span><input type="number" inputmode="decimal" step="any" min="0" value="${r}" aria-label="${esc(curName(c))}的汇率" data-xrate="${c}"><button type="button" class="btn" data-xdel="${c}" aria-label="删掉${esc(curName(c))}">×</button><div class="rate-live" style="grid-column:1/-1;margin:0" data-xlive="${c}"></div></div>`;
+/* 汇率输入框下面实时写出「多少外币约等于多少本币」，填反了会提醒 */
+function bindRate(f){
+  const put = (el, c, r) => { if (!el) return; el.textContent = rateLive(c, r); el.classList.toggle('odd', rateOdd(c, r)); };
+  const up = () => { const c = f.elements.cur.value, home = c === homeCur(); if (home) f.elements.rate.value = 1; f.elements.rate.disabled = home; put($('[data-live]', f), c, +f.elements.rate.value); $$('[data-xrate]', f).forEach(i => put($(`[data-xlive="${i.dataset.xrate}"]`, f), i.dataset.xrate, +i.value)); };
+  f.addEventListener('input', up); f.addEventListener('change', up); up();
+}
+
+/* ============================== 记一笔（计算器键盘） ============================== */
+const parseEx = str => String(str).match(/\d+(?:\.\d*)?|\.\d+|\+|×\d/g) || [];
+const calcEx = toks => +toks.join('').split('+').reduce((s, x) => { const [a, b] = x.split('×'); return s + (+a || 0) * (b ? +b : 1); }, 0).toFixed(2);
+const hasNum = toks => toks.some(x => /\d/.test(x) && x[0] !== '×');
+const DRAFT_KEY = 'tl.draft';
+const draftOf = t => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); return d && d.t === t.id ? d.x : null; } catch (e) { return null; } };
+const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} };
+/* 没记完就关掉、切走、按返回：先存着，下次点「记一笔」接着记 */
+function saveDraft(){
+  if (!MS || MS.name !== 'exp' || !MS.x || MS.x.id || MS.x.done) return;
+  const {t} = cur(); grabExp(); if (!t) return;
+  if (hasNum(MS.x.toks) || MS.x.note.trim() || MS.x.photo) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({t: t.id, x: {...MS.x, panel: null, restored: true}})); } catch (e) {} } else clearDraft();
+}
+/* 默认用上一笔的货币：到了新国家只要切一次。本币除外（多半是刷卡或手机支付） */
+function lastCur(t, day){
+  const l = [...t.exps].reverse().find(e => day === 0 ? e.day === 0 : e.day > 0 && codeOf(t, e.cur) !== homeCur());
+  return l ? curKey(t, codeOf(t, l.cur)) : 'local';
+}
+function initExp(t, arg){
+  const id = typeof arg === 'string' ? arg : null, want = arg && typeof arg === 'object' ? arg.day : undefined;
+  const e = id && t.exps.find(x => x.id === id), {r} = cur(), td = dayOf(t, today());
+  if (e) return {id, toks: parseEx(e.ex && calcEx(parseEx(e.ex)) === +e.amount ? e.ex : e.amount), cur: curKey(t, codeOf(t, e.cur)), cat: e.cat, day: e.day, time: e.time || '', for: e.for || 'us', rating: e.rating || '', note: e.note || '', food: !!e.food, photo: e.photo || '', more: true, panel: null};
+  const d = draftOf(t);
+  if (d && (want === undefined || want === d.day) && d.day <= nDays(t)) return {...d, cat: t.cats.some(c => c.id === d.cat) ? d.cat : ''};
+  // 今天翻到的那一页才算数：昨天停在 Day03，今天点进来就记今天
+  const day = want !== undefined ? want : r.page === 'day' && (navDay === today() || !td) ? r.day : td || (r.page === 'prep' && diff(today(), t.start) > 0 ? 0 : 1);
+  return {id: '', toks: [], cur: lastCur(t, day), cat: '', day, time: !td || day === td ? new Date().toTimeString().slice(0, 5) : '', for: 'us', rating: '', note: '', food: false, photo: '', more: false, panel: null};
+}
+function grabExp(){
+  const f = $('form.qx'), X = MS && MS.x; if (!f || !X) return;
+  const fd = new FormData(f); X.cat = fd.get('cat') || ''; X.note = fd.get('note') || ''; X.rating = fd.get('rating') || ''; X.for = fd.get('for') || 'us'; X.time = fd.get('time') || ''; X.food = !!fd.get('food'); X.photo = fd.get('photo') || '';
+}
+function curPanel(t, c){
+  const add = c === '+', code = add ? '' : codeOf(t, c);
+  return `<div class="qx-panel f"><b class="h">${add ? '加一种货币' : `${esc(curName(code))}的汇率`}</b>
+    ${add ? `<select id="pc-cur" style="margin-top:8px" aria-label="选货币">${curChoices(t)}</select>` : ''}
+    <label class="l" for="pc-rate">1 外币 = 多少${homeName()}</label><input id="pc-rate" type="number" inputmode="decimal" step="any" min="0" value="${add ? '' : rateOf(t, c)}">
+    <div class="rate-live" id="pc-live"></div>
+    <div class="qx-row" style="margin-top:10px"><button type="button" data-qx="pc-no">取消</button><button type="button" class="qx-save" data-qx="pc-ok">${add ? '加上' : '就用这个'}</button></div></div>`;
+}
+function mountExp(t, f){
+  const X = MS.x, td = dayOf(t, today()), code = codeOf(t, X.cur);
+  const paint = () => {
+    const v = calcEx(X.toks), any = hasNum(X.toks), multi = X.toks.length > 1;
+    $('#qx-ex').textContent = multi ? X.toks.join(' ').replace(/ ×/g, '×') : any ? '' : '按每样的价格加起来，两人份按 ×2';
+    $('#qx-total').textContent = fmtC(code, v) + (!multi && /\.0*$/.test(X.toks[0] || '') ? X.toks[0].match(/\.0*$/)[0] : ''); $('#qx-total').classList.toggle('zero', !any);
+    const same = code === homeCur(), odd = rateOdd(code, rateOf(t, X.cur));
+    $('#qx-conv').hidden = same; $('#qx-conv').innerHTML = same ? '' : `≈ ${fmtH(v * rateOf(t, X.cur))}${odd ? '<u>汇率可能填反了</u>' : rateIsRef(t, X.cur) ? '<u>参考汇率，点这里改</u>' : ' ✎'}`;
+  };
+  const sumUp = () => { const n = f.elements.note.value.trim(), r = f.elements.rating.value; $('#qx-sum').textContent = X.more ? '备注、评价、照片' : [n, r && RATE[r] ? RATE[r].join(' ') : '', f.elements.photo.value ? '📷' : ''].filter(Boolean).join(' · ') || '＋ 备注、评价、照片'; };
+  const redraw = () => { grabExp(); drawModal(true); };
+  const tip = () => {
+    const el = $('#qx-tip'); let h = '';
+    if (X.restored) h = `接着上次没记完的这笔 <button type="button" data-qx="drop">不要了</button>`;
+    else if (!X.id && td && X.day && X.day !== td) h = `会记到 Day${pad(X.day)}（${md(dayDate(t, X.day))}） <button type="button" data-qx="day" data-v="${td}">改成今天</button>`;
+    el.innerHTML = h;
+  };
+  const setDay = d => { X.day = d; if (!X.id && td) { grabExp(); X.time = d === td ? new Date().toTimeString().slice(0, 5) : ''; f.elements.time.value = X.time; } redraw(); };
+  const key = k => {
+    const n = X.toks.length, l = X.toks[n - 1] || '', num = /^[\d.]+$/.test(l), dec = curDec(code) > 0;
+    if (k === '⌫') { if (num && l.length > 1) X.toks[n - 1] = l.slice(0, -1); else X.toks.pop(); }
+    else if (k === '+') { if (num || l[0] === '×') X.toks.push('+'); }
+    else if (k === '×2') { if (num) X.toks.push('×2'); else if (l[0] === '×') X.toks[n - 1] = '×' + Math.min(9, +l[1] + 1); }
+    else if (k === '.') { if (dec) { if (!num) { if (l[0] !== '×') X.toks.push('0.'); } else if (!l.includes('.')) X.toks[n - 1] = l + '.'; } }
+    else if (num) { const nx = l === '0' ? (+k ? k : '0') : l + k; if (/^\d{1,9}(\.\d{0,2})?$/.test(nx)) X.toks[n - 1] = nx; }
+    else if (l[0] !== '×') X.toks.push(k === '00' ? '0' : k);
+    paint();
+  };
+  MS.key = X.more || X.panel ? null : key;
+  let hold = 0, held = false;
+  f.addEventListener('pointerdown', e => { held = false; clearTimeout(hold); if (e.target.closest('[data-key="⌫"]')) hold = setTimeout(() => { held = true; X.toks = []; paint(); }, 450); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) f.addEventListener(ev, () => clearTimeout(hold));
+  f.addEventListener('click', e => {
+    const k = e.target.closest('[data-key]'); if (k) { if (!held) key(k.dataset.key); held = false; return; }
+    const b = e.target.closest('[data-qx]'); if (!b) return; const q = b.dataset.qx, v = b.dataset.v;
+    if (q === 'day') setDay(+v);
+    else if (q === 'cur') { X.cur = v; X.panel = null; redraw(); }
+    else if (q === 'more') { X.more = !X.more; X.panel = null; redraw(); if (X.more) $('form.qx').elements.note.scrollIntoView({block: 'nearest'}); }
+    else if (q === 'keys') { if (X.more || X.panel) { X.more = false; X.panel = null; redraw(); } }
+    else if (q === 'addcur') { X.panel = '+'; redraw(); }
+    else if (q === 'rate') { X.panel = X.cur; redraw(); }
+    else if (q === 'pc-no') { X.panel = null; redraw(); }
+    else if (q === 'pc-ok') useCur();
+    else if (q === 'drop') { clearDraft(); MS.x = null; drawModal(); }
+  });
+  $('#qx-day').addEventListener('change', e => { if (e.target.value !== '') setDay(+e.target.value); });
+  f.addEventListener('change', e => { if (e.target.name === 'cat') $('.qx-cats', f).classList.remove('need'); sumUp(); });
+  f.addEventListener('input', sumUp);
+  const pr = $('#pc-rate'), pc = $('#pc-cur');
+  const live = () => { const c = pc ? pc.value : code, el = $('#pc-live'); el.textContent = rateLive(c, +pr.value); el.classList.toggle('odd', rateOdd(c, +pr.value)); };
+  const useCur = () => {
+    const r = +pr.value; if (!(r > 0)) return toast('先填汇率');
+    if (pc) { const c = pc.value; t.curs = (t.curs || []).filter(x => x.id !== c); t.curs.push({id: c, rate: r, ok: r !== refRate(c), updatedAt: now()}); X.cur = c; }
+    else if (code === t.cur) { t.rate = r; t.rateOk = true; }
+    else { const x = (t.curs || []).find(v => v.id === code); if (x) Object.assign(x, {rate: r, ok: true, updatedAt: now()}); else (t.curs = t.curs || []).push({id: code, rate: r, ok: true, updatedAt: now()}); }
+    X.panel = null; grabExp(); commit(t);
+  };
+  if (pr) { if (pc) { pr.value = refRate(pc.value); pc.addEventListener('change', () => { pr.value = refRate(pc.value); live(); }); } pr.addEventListener('input', live); pr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); useCur(); } }); live(); }
+  paint(); sumUp(); tip(); noteSuggest(t, f);
+  const on = $('.qx-cur .on', f); if (on) $('.qx-cur', f).scrollLeft = on.offsetLeft - ($('.qx-cur', f).clientWidth - on.offsetWidth) / 2;
 }
 function coupleStats(t){
   const food = t.cats.filter(c => /餐|吃|食|饭/.test(c.name)).map(c => c.id);
@@ -1249,6 +1470,7 @@ async function storeInfo(){
   const el = $('#storeInfo'); if (!el) return; const out = [];
   try { if (navigator.storage?.estimate) { const e = await navigator.storage.estimate(); out.push(`已用存储约 ${(e.usage / 1048576).toFixed(1)} MB`); } } catch (e) {}
   try { if (navigator.storage?.persisted) out.push((await navigator.storage.persisted()) ? '✅ 浏览器已同意长期保存，不会被自动清理' : '⚠️ 浏览器没有承诺长期保存，更要记得备份'); } catch (e) {}
+  out.push('版本 2026.12.25 第 2 版');
   if (location.protocol === 'file:') out.push('当前是直接打开本地文件；手机上建议放到固定网址后「添加到主屏幕」使用');
   el.textContent = out.join(' · ');
 }
@@ -1363,7 +1585,7 @@ async function exportMemory(t){
     ${d.diary.length ? `<div class="diary">${d.diary.map(l => `<p><b class="${l.who}">${esc(P()[l.who].av)} ${esc(P()[l.who].name)}</b> ${esc(l.text)}</p>`).join('')}</div>` : ''}
     ${d.route.length ? `<p class="rt">🗺️ ${d.route.map(s => `${esc(s.time)} ${esc(s.icon)} ${esc(s.name)}`).join(' → ')}</p>` : ''}
     ${d.tasks.filter(x => x.done).length ? `<p class="tk">💞 ${d.tasks.filter(x => x.done).map(x => esc(x.text)).join(' · ')}</p>` : ''}
-    ${ex.length ? `<table>${ex.map(e => `<tr><td>${esc(catOf(t, e.cat).icon)} ${esc(e.note || catOf(t, e.cat).name)}${e.for === 'ta' ? ' 💝' : ''}${e.rating ? ' ' + RATE[e.rating][0] : ''}</td><td>${fmtL(t, amtL(t, e))}</td></tr>`).join('')}<tr class="tot"><td>当天合计</td><td>${fmtL(t, tot)}</td></tr></table>` : ''}</section>`; }
+    ${ex.length ? `<table>${ex.map(e => `<tr><td>${esc(catOf(t, e.cat).icon)} ${esc(e.note || catOf(t, e.cat).name)}${e.for === 'ta' ? ' 💝' : ''}${e.rating ? ' ' + RATE[e.rating][0] : ''}</td><td>${fmtL(t, amtL(t, e))}${origTag(t, e)}</td></tr>`).join('')}<tr class="tot"><td>当天合计</td><td>${fmtL(t, tot)}</td></tr></table>` : ''}</section>`; }
   const total = tripTotal(t), st = coupleStats(t), caps = t.caps.filter(c => c.unlock <= today());
   const cats = t.cats.map(c => [c, sum(liveExps(t).filter(e => e.cat === c.id).map(e => amtL(t, e)))]).filter(x => x[1] > 0);
   const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.title)} · 回忆版</title><style>
@@ -1385,11 +1607,13 @@ ${days}<p style="text-align:center;color:#5f6873">— 由「我们的旅行手�
 
 /* ============================== 交互 ============================== */
 let diaryWho = 'me';
+const BK_HINT = '建议存到云端硬盘，或发到微信「文件传输助手」：手机丢了也找得回来。以后在「设置与备份」里导入就能恢复。';
 const A = {
+  'nag-off'(){ try { localStorage.setItem('tl.nagOff', today()); } catch (e) {} render(); },
   'hide-install-tip'(){ localStorage.setItem('tl.hideInstallTip', '1'); render(); },
   close: () => { if (MS && MS.name === 'deliver' && MS.arg.prev) { MS = MS.arg.prev; drawModal(); } else closeModal(); },
-  'share-file'(){ if (!PENDING) return; const prev = MS.arg.prev; shareNow(PENDING); MS = prev; drawModal(); },
-  'dl-file'(){ if (!PENDING) return; const prev = MS.arg.prev; download(PENDING.name, PENDING); MS = prev; drawModal(); },
+  'share-file'(){ if (!PENDING) return; const {done} = MS.arg; shareNow(PENDING, PENDING_SAVE, done); A.close(); },
+  'dl-file'(){ if (!PENDING) return; const {done} = MS.arg; download(PENDING_SAVE.name, PENDING_SAVE); done && done(); A.close(); toast('已存到「下载」文件夹', 3500); },
   settings: () => openModal('settings'),
   'new-trip': () => openModal('newTrip'),
   template: el => openModal('newTrip', el.dataset.id),
@@ -1399,10 +1623,9 @@ const A = {
 现在导出这一本的完整备份（含照片）吗？
 导出后，以后的日常备份会跳过这本，文件小很多。`)) A['trip-backup'](el); else toast('之后可以在书架上点「💾 备份这本」', 3500); }, 60); },
   async 'trip-backup'(el){ const t = S.trips.find(x => x.id === el.dataset.id); toast('正在打包这本手账…');
-    const data = await buildExport(true, [t]); t.bk = now(); save();
-    render(); if (MS) drawModal(true);
-    deliver(backupName([t]), new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
-    toast(t.archived ? `「${t.title}」已单独备份 ✓ 以后的日常备份会跳过它` : `「${t.title}」已单独备份 ✓`, 3500); },
+    const ts = now(), data = await buildExport(true, [t]);
+    deliver(backupName([t]), new Blob([JSON.stringify(data)], {type: 'application/json'}), BK_HINT, () => { t.bk = ts; save(); render(); if (MS) drawModal(true);
+      toast(t.archived ? `「${t.title}」已单独备份 ✓ 以后的日常备份会跳过它` : `「${t.title}」已单独备份 ✓`, 3500); }); },
   unarchive(el){ const t = S.trips.find(x => x.id === el.dataset.id); t.archived = false; commit(t); toast('已解封，可以修改了'); },
   memory(el){ exportMemory(S.trips.find(x => x.id === el.dataset.id)); },
   'trip-del'(el){ const t = S.trips.find(x => x.id === el.dataset.id);
@@ -1411,11 +1634,8 @@ const A = {
   async export(){ const wp = $('#withPhotos') ? $('#withPhotos').checked : true, skip = $('#skipArch') ? $('#skipArch').checked : true;
     const trips = skip ? S.trips.filter(t => !bkDone(t)) : S.trips, skipped = S.trips.length - trips.length;
     toast('正在打包备份…');
-    const data = await buildExport(wp, trips); P().lastBackup = now();
-    if (wp) { const ts = now(); trips.forEach(t => { if (t.archived) t.bk = ts; }); }
-    save();
-    render(); if (MS) drawModal(true);
-    deliver(backupName(trips), new Blob([JSON.stringify(data)], {type: 'application/json'}), '建议发到微信「文件传输助手」，或存到「文件」App / 网盘。以后在「设置与备份」里导入就能恢复。');
+    const ts = now(), data = await buildExport(wp, trips);
+    deliver(backupName(trips), new Blob([JSON.stringify(data)], {type: 'application/json'}), BK_HINT, () => { P().lastBackup = ts; if (wp) trips.forEach(t => { if (t.archived) t.bk = ts; }); save(); render(); if (MS) drawModal(true); toast('备份好了 ✓', 3000); });
     if (skipped) toast(`已跳过 ${skipped} 本单独备份过的封存手账`, 3500); },
   import: () => $('#importIn').click(),
   async 'import-confirm'(){ if (!PENDING_IMPORT) return; const fromTA = $('input[name=impWho]:checked')?.value === 'ta', data = PENDING_IMPORT.data; PENDING_IMPORT = null; closeModal(); await doImport(data, fromTA); },
@@ -1434,10 +1654,10 @@ const A = {
   'day-exps': () => openModal('dayExps', cur().r.day),
   'add-exp': el => { const {t} = cur(); if (!t) return; if (t.archived) { if (!el.dataset.id) W(); return; } openModal('exp', el.dataset.id || (el.dataset.day !== undefined ? {day: +el.dataset.day} : undefined)); },
   'move-hidden'(){ const t = W(); if (!t) return; const N = nDays(t), hid = hiddenExps(t); hid.forEach(e => { e.day = N; e.updatedAt = now(); }); commit(t); toast(`${hid.length} 笔已移到 Day${pad(N)}，重新算进合计了`); },
-  'exp-del'(el){ const t = W(); if (!t) return; const e = t.exps.find(x => x.id === el.dataset.id); closeModal(); delUndo(t, t.exps, el.dataset.id, e && (e.note || catOf(t, e.cat).name)); },
-  'exp-photo': () => $('#expPhotoIn').click(),
-  'export-csv'(){ const {t} = cur(); const rows = [['日期','Day','城市','时间','分类','备注','这笔是','评价',`金额(${t.cur})`,`折算(${homeCur()})`]];
-    for (const e of [...liveExps(t)].sort((a, b) => a.day - b.day || (a.time || '').localeCompare(b.time || ''))) rows.push([e.day ? dayDate(t, e.day) : '出发前', e.day ? e.day : '行前已付', t.days[e.day]?.city || '', e.time || '', catOf(t, e.cat).name, e.note || '', FOR[e.for]?.[1] || '', e.rating ? RATE[e.rating][1] : '', amtL(t, e).toFixed(curDec(t.cur)), amtH(t, e).toFixed(2)]);
+  'exp-del'(el){ const t = W(); if (!t) return; const e = t.exps.find(x => x.id === el.dataset.id); MS.x.done = true; closeModal(); delUndo(t, t.exps, el.dataset.id, e && (e.note || catOf(t, e.cat).name)); },
+  'exp-photo': () => { saveDraft(); $('#expPhotoIn').click(); },
+  'export-csv'(){ const {t} = cur(); const rows = [['日期','Day','城市','时间','分类','备注','这笔是','评价','原金额','原货币',`折成主货币(${t.cur})`,`折成本币(${homeCur()})`]];
+    for (const e of [...liveExps(t)].sort((a, b) => a.day - b.day || (a.time || '').localeCompare(b.time || ''))) rows.push([e.day ? dayDate(t, e.day) : '出发前', e.day ? e.day : '行前已付', t.days[e.day]?.city || '', e.time || '', catOf(t, e.cat).name, e.note || '', FOR[e.for]?.[1] || '', e.rating ? RATE[e.rating][1] : '', +e.amount || 0, codeOf(t, e.cur), amtL(t, e).toFixed(curDec(t.cur)), amtH(t, e).toFixed(2)]);
     deliver(`${t.title}-花销.csv`, new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\n')], {type: 'text/csv'}), '表格文件可以用 Excel、WPS 或 Numbers 打开。'); },
   'sum-toggle'(el){ MS.open[el.dataset.i] = !MS.open[el.dataset.i]; drawModal(true); },
   'photo-add': () => { if (W()) $('#photoIn').click(); },
@@ -1476,12 +1696,17 @@ function listOf(t, list, day){ return list === 'prep' ? t.prep.checklist : getDa
 function syncRouteRows(){ MS.rows = $$('.re-row').map(row => ({id: $('[name=id]', row).value, time: $('[name=time]', row).value, icon: $('[name=icon]', row).value, name: $('[name=name]', row).value})); }
 
 const FORMS = {
-  exp(f, fd){ const t = W(); if (!t) return; const amount = +fd.get('amount'); if (!(amount > 0)) return toast('金额要大于 0');
+  exp(f, fd){ const t = W(); if (!t) return; const X = MS.x, amount = calcEx(X.toks); if (X.panel) return;
+    if (!hasNum(X.toks)) return toast('先按金额（免费的可以按 0）');
+    if (!fd.get('cat')) { if (X.more) { grabExp(); X.more = false; drawModal(); } const c = $('.qx-cats'); c.classList.remove('need'); void c.offsetWidth; c.classList.add('need'); return toast('再点一下分类'); }
+    while (/^\+$/.test(X.toks[X.toks.length - 1])) X.toks.pop();
     const id = f.dataset.id; const e = id ? t.exps.find(x => x.id === id) : {id: 'e_' + uid()};
-    Object.assign(e, {day: +fd.get('day'), time: fd.get('time') || '', amount, cur: fd.get('cur') || 'local', cat: fd.get('cat'), for: fd.get('for') || 'us', rating: fd.get('rating') || '', note: (fd.get('note') || '').trim(), food: !!fd.get('food'), photo: fd.get('photo') || '', updatedAt: now()});
+    Object.assign(e, {day: X.day, time: fd.get('time') || '', amount, ex: X.toks.length > 1 ? X.toks.join('') : '', cur: X.cur, cat: fd.get('cat'), for: fd.get('for') || 'us', rating: fd.get('rating') || '', note: (fd.get('note') || '').trim(), food: !!fd.get('food'), photo: fd.get('photo') || '', updatedAt: now()});
     if (!id) t.exps.push(e);
     const over = t.budgetDaily && e.day > 0 && !catOf(t, e.cat).noDaily && dailySpend(t, e.day) > t.budgetDaily;
-    closeModal(); commit(t); toast(over ? `记好了 · Day${pad(e.day)} 已经超预算啦 😅` : `记好了 ✓ ${e.day === 0 ? '行前已付 ' : ''}${fmtL(t, amtL(t, e))}`); },
+    X.done = true; if (!id) clearDraft(); closeModal(); commit(t);
+    const td = dayOf(t, today()), where = e.day === 0 ? '行前已付 ' : td && e.day !== td ? `Day${pad(e.day)} ` : '';
+    toast(over ? `记好了 · Day${pad(e.day)} 已经超预算啦 😅` : `记好了 ✓ ${where}${fmtC(codeOf(t, e.cur), e.amount)}`); },
   diary(f, fd){ const t = W(); if (!t) return; const text = (fd.get('text') || '').trim(); if (!text) return; getDay(t, cur().r.day).diary.push({id: uid(), who: diaryWho, text, updatedAt: now()}); commit(t); $('form[data-form=diary] input')?.focus(); },
   chk(f, fd){ const t = W(); if (!t) return; const text = (fd.get('text') || '').trim(); if (!text) return; const list = f.dataset.list; listOf(t, list, +f.dataset.day).push({id: uid(), text, done: false, updatedAt: now()}); commit(t); $(`form[data-form=chk][data-list=${list}] input`)?.focus(); },
   wish(f, fd){ const t = W(); if (!t) return; const text = (fd.get('text') || '').trim(); if (!text) return; t.prep.wish.push({id: uid(), text, who: fd.get('who'), cost: +fd.get('cost') || 0, done: false, updatedAt: now()}); commit(t); $('form[data-form=wish] input[name=text]')?.focus(); },
@@ -1513,7 +1738,19 @@ const FORMS = {
     if (!cats.length) return toast('至少保留一个分类');
     const lost = prevCats.filter(c => !cats.some(x => x.id === c.id) && t.exps.some(e => e.cat === c.id));
     if (lost.length) { const other = cats.find(c => c.name === '其他') || cats[cats.length - 1]; t.exps.forEach(e => { if (lost.some(c => c.id === e.cat)) e.cat = other.id; }); toast(`「${lost.map(c => c.name).join('、')}」里的记账已移到「${other.name}」`, 4000); }
-    Object.assign(t, {title: fd.get('title').trim() || t.title, dest: fd.get('dest').trim() || t.dest, start, end, cur: fd.get('cur'), rate: +fd.get('rate') || t.rate, budgetTotal: +fd.get('budgetTotal') || 0, budgetDaily: +fd.get('budgetDaily') || 0, cats,
+    const c0 = t.cur, c1 = fd.get('cur'), r0 = rateOf(t, 'local'), r1 = c1 === homeCur() ? 1 : +f.elements.rate.value || refRate(c1);
+    let xs = $$('[data-xc]', f).map(el => { const c = el.dataset.xc, o = (t.curs || []).find(x => x.id === c), r = +$('input', el).value || refRate(c); return o && +o.rate === r ? o : {id: c, rate: r, ok: r !== refRate(c), updatedAt: now()}; });
+    let bT = +fd.get('budgetTotal') || 0, bD = +fd.get('budgetDaily') || 0;
+    if (c1 !== c0) {
+      const old = t.exps.filter(e => codeOf(t, e.cur) === c0), keep = !old.length || confirm(`已经记了 ${old.length} 笔${curName(c0)}。\n\n确定：这些账还是${curName(c0)}，以后新记的默认用${curName(c1)}\n取消：当初选错了，这些账的数字直接当成${curName(c1)}`);
+      const conv = v => +(v * r0 / (r1 || 1)).toFixed(curDec(c1));
+      if (keep) { old.forEach(e => { e.cur = c0 === homeCur() ? 'home' : c0; e.updatedAt = now(); }); if (old.length && c0 !== homeCur() && !xs.some(x => x.id === c0)) xs.push({id: c0, rate: r0, ok: t.rateOk !== false, updatedAt: now()}); if (bT === t.budgetTotal) bT = conv(bT); if (bD === t.budgetDaily) bD = conv(bD); t.prep.wish.forEach(w => { if (w.cost) w.cost = conv(w.cost); }); }
+      t.exps.forEach(e => { if (e.cur === c1 || (e.cur === 'home' && c1 === homeCur())) e.cur = 'local'; });
+      xs = xs.filter(x => x.id !== c1);
+    }
+    if (c1 !== c0 || r1 !== +t.rate) t.rateOk = r1 !== refRate(c1);
+    t.curs = xs;
+    Object.assign(t, {title: fd.get('title').trim() || t.title, dest: fd.get('dest').trim() || t.dest, start, end, cur: c1, rate: r1, budgetTotal: bT, budgetDaily: bD, cats,
       dayTpl: {checklist: fd.get('daily').split('\n').map(s => s.trim()).filter(Boolean), tasks: fd.get('tasks').split('\n').map(s => s.trim()).filter(Boolean)}});
     if (moveHidden) t.exps.forEach(e => { if (e.day > newN) { e.day = newN; e.updatedAt = now(); } });
     closeModal(); commit(t); toast('已保存'); },
@@ -1534,8 +1771,24 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const el = e.target.closest('[data-act-change]'); if (el && CHANGE[el.dataset.actChange]) CHANGE[el.dataset.actChange](el); });
 document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f, new FormData(f)); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && MS) closeModal(); });
-window.addEventListener('hashchange', () => { MS = null; drawModal(); render(); window.scrollTo(0, 0); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && MS) return closeModal();
+  if (!MS || MS.name !== 'exp' || !MS.key || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea,select')) return;
+  const k = {Backspace: '⌫', '*': '×2', x: '×2', '=': '+'}[e.key] || e.key;
+  if (/^(\d|\.|\+|⌫|×2)$/.test(k)) { e.preventDefault(); MS.key(k); } else if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); $('form.qx').requestSubmit(); }
+});
+window.addEventListener('hashchange', () => { saveDraft(); MS = null; drawModal(); markDay(); render(); window.scrollTo(0, 0); });
+/* 换了一天：从后台回来或重新打开时，自动翻到今天那页 */
+let navDay = '';
+function markDay(){ navDay = today(); try { localStorage.setItem('tl.day', navDay); } catch (e) {} }
+function rollDay(){
+  const td = today(); if (navDay === td) return;
+  if (MS) { if (MS.name === 'exp') { grabExp(); drawModal(true); } return; }
+  const {t, r} = cur(), i = t && !t.archived ? dayOf(t, td) : null, first = !navDay; markDay();
+  if (!first && i && r.page === 'day' && r.day !== i) { go(`#/t/${t.id}/d/${i}`); toast(`新的一天，翻到 Day${pad(i)} 了`); } else render();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); else rollDay(); });
+window.addEventListener('pageshow', rollDay); window.addEventListener('focus', rollDay);
 // 手机上左右滑：在照片上滑换照片，在别处滑换前一天 / 后一天
 let swipe = null;
 document.addEventListener('touchstart', e => {
@@ -1565,7 +1818,7 @@ $('#photoIn').addEventListener('change', async e => {
 });
 $('#expPhotoIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const p = await importPhoto(f); const form = $('form[data-form=exp]'); if (!form) return; form.photo.value = p.id; $('#expph').innerHTML = `<img src="${p.data}" alt=""><button type="button" class="btn" data-act="exp-photo">📷 换一张</button>`; }
+  try { const p = await importPhoto(f); const form = $('form[data-form=exp]'); if (!form) return; form.photo.value = p.id; saveDraft(); $('#expph').innerHTML = `<img src="${p.data}" alt=""><button type="button" class="btn" data-act="exp-photo">📷 换一张</button>`; }
   catch (err) { toast('这张照片读不出来，换一张试试'); }
 });
 $('#importIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readImport(f); });
@@ -1578,13 +1831,16 @@ function render(){
   if (pos) lastPos = pos; else if (r.view === 'shelf') lastPos = null;
   if (r.view === 'shelf') renderShelf();
   else { if (!t) { go('#/'); return; } if (r.page === 'auto') { location.replace(`#/t/${t.id}/${autoPage(t)}`); return; } renderTrip(t, r); }
+  const tab = $('.tabs .on'); if (tab) { const b = tab.parentElement; b.scrollLeft = tab.offsetLeft - (b.clientWidth - tab.offsetWidth) / 2; b.scrollTop = tab.offsetTop - (b.clientHeight - tab.offsetHeight) / 2; }
   hydrate($('#app'));
 }
 
 // 电脑上的选择窗口默认可能不显示 .heic 文件，补上扩展名（手机上保持 image/*，系统会自动转换）
 if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) ['#photoIn', '#expPhotoIn'].forEach(s => $(s).accept = 'image/*,.heic,.heif');
 load();
+try { navDay = localStorage.getItem('tl.day') || ''; } catch (e) {}
 render();
+if (navDay && navDay !== today()) rollDay(); else markDay();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
